@@ -3,32 +3,36 @@ require_once __DIR__ . '/../../includes/header.php';
 
 $start_date = $_GET['start_date'] ?? date('Y-m-d', strtotime('-30 days'));
 $end_date = $_GET['end_date'] ?? date('Y-m-d');
-$section_id = $_GET['section_id'] ?? '';
+$assignment_id = $_GET['assignment_id'] ?? '';
 
-// Fetch sections for the dropdown
-$sections = $pdo->query("SELECT s.id, s.section_name, c.course_name FROM sections s JOIN courses c ON s.course_id = c.id ORDER BY c.course_name, s.section_name")->fetchAll();
+// Fetch assignments for the dropdown (Subject + Section)
+$asgn_sql = "SELECT sa.id, s.subject_name, sec.section_name 
+             FROM subject_assignments sa 
+             JOIN subjects s ON sa.subject_id = s.id 
+             JOIN sections sec ON sa.section_id = sec.id 
+             ORDER BY s.subject_name, sec.section_name";
+$assignments = $pdo->query($asgn_sql)->fetchAll();
 
 $defaulters = [];
-if (!empty($section_id)) {
-    // Fetch students with attendance < 75% in ANY subject for the selected section and date range
-    $sql = "SELECT u.name, u.registration_no, c.course_name, sub.subject_name,
+if (!empty($assignment_id)) {
+    // Fetch students with attendance < 75% for the selected assignment and date range
+    $sql = "SELECT u.name, u.registration_no, sub.subject_name, sec.section_name,
             AVG(CASE WHEN a.status = 'P' OR a.status = 'L' THEN 100 ELSE 0 END) as avg_p,
             COUNT(a.id) as total_lectures
             FROM users u
-            JOIN enrollments e ON u.id = e.student_id
-            JOIN sections s ON e.section_id = s.id
-            JOIN courses c ON s.course_id = c.id
-            JOIN subject_assignments sa ON s.id = sa.section_id
+            JOIN student_enrollments se ON u.id = se.student_id
+            JOIN subject_assignments sa ON se.section_id = sa.section_id AND se.subject_id = sa.subject_id
             JOIN subjects sub ON sa.subject_id = sub.id
+            JOIN sections sec ON sa.section_id = sec.id
             JOIN attendance a ON sa.id = a.assignment_id AND a.student_id = u.id
-            WHERE s.id = :section_id AND a.attendance_date BETWEEN :start_date AND :end_date
-            GROUP BY u.id, sub.id
+            WHERE sa.id = :assignment_id AND a.attendance_date BETWEEN :start_date AND :end_date
+            GROUP BY u.id
             HAVING avg_p < 75
             ORDER BY avg_p ASC";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
-        ':section_id' => $section_id,
+        ':assignment_id' => $assignment_id,
         ':start_date' => $start_date,
         ':end_date' => $end_date
     ]);
@@ -40,12 +44,12 @@ if (!empty($section_id)) {
     <div class="card-body">
         <form method="GET" class="row g-3 align-items-end">
             <div class="col-md-4">
-                <label class="form-label fw-bold small">Select Class/Section <span class="text-danger">*</span></label>
-                <select name="section_id" class="form-select" required>
-                    <option value="">-- Choose Section --</option>
-                    <?php foreach($sections as $sec): ?>
-                        <option value="<?= $sec['id'] ?>" <?= ($section_id == $sec['id']) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($sec['course_name']) ?> - <?= htmlspecialchars($sec['section_name']) ?>
+                <label class="form-label fw-bold small">Select Subject & Section <span class="text-danger">*</span></label>
+                <select name="assignment_id" class="form-select" required>
+                    <option value="">-- Choose Assignment --</option>
+                    <?php foreach($assignments as $asgn): ?>
+                        <option value="<?= $asgn['id'] ?>" <?= ($assignment_id == $asgn['id']) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($asgn['subject_name']) ?> — <?= htmlspecialchars($asgn['section_name']) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -68,7 +72,7 @@ if (!empty($section_id)) {
 <div class="card shadow-sm border-0 rounded-4 border-start border-danger border-5">
     <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
         <h5 class="mb-0 fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Subject-wise Defaulter List (Below 75%)</h5>
-        <?php if(!empty($section_id)): ?>
+        <?php if(!empty($assignment_id)): ?>
         <button class="btn btn-outline-danger btn-sm fw-bold px-3" onclick="window.print()"><i class="bi bi-printer-fill me-1"></i> Print Report</button>
         <?php endif; ?>
     </div>
@@ -93,7 +97,7 @@ if (!empty($section_id)) {
                             <div class="fw-bold text-dark"><?= htmlspecialchars($d['name']) ?></div>
                             <code class="small"><?= htmlspecialchars($d['registration_no']) ?></code>
                         </td>
-                        <td><span class="badge bg-light text-dark border"><?= htmlspecialchars($d['course_name']) ?></span></td>
+                        <td><span class="badge bg-light text-dark border"><?= htmlspecialchars($d['section_name']) ?></span></td>
                         <td><span class="fw-bold"><?= htmlspecialchars($d['subject_name']) ?></span></td>
                         <td class="text-center"><?= $d['total_lectures'] ?></td>
                         <td class="text-end pe-4">
@@ -102,10 +106,10 @@ if (!empty($section_id)) {
                         </td>
                     </tr>
                     <?php endforeach; ?>
-                    <?php if(empty($defaulters) && !empty($section_id)): ?>
+                    <?php if(empty($defaulters) && !empty($assignment_id)): ?>
                     <tr><td colspan="5" class="text-center py-5 text-muted"><i class="bi bi-check2-circle display-4 text-success opacity-25"></i><p class="mt-2">Excellent! No defaulters found in the selected date range.</p></td></tr>
-                    <?php elseif(empty($section_id)): ?>
-                    <tr><td colspan="5" class="text-center py-5 text-muted"><i class="bi bi-funnel display-4 text-secondary opacity-25"></i><p class="mt-2">Please select a section and date range to view defaulters.</p></td></tr>
+                    <?php elseif(empty($assignment_id)): ?>
+                    <tr><td colspan="5" class="text-center py-5 text-muted"><i class="bi bi-funnel display-4 text-secondary opacity-25"></i><p class="mt-2">Please select a Subject/Section and date range to view defaulters.</p></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

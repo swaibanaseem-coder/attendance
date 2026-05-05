@@ -1,4 +1,14 @@
 <?php 
+require_once __DIR__ . '/../../core/db.php';
+
+// Handle Status Toggle
+if (isset($_GET['toggle_status'])) {
+    $uid = $_GET['toggle_status'];
+    $pdo->prepare("UPDATE users SET is_active = NOT is_active WHERE id = ?")->execute([$uid]);
+    header("Location: manage_users.php");
+    exit();
+}
+
 require_once '../../includes/header.php'; 
 
 function getRoleBadgeColor($roleName) {
@@ -38,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <th>Email</th>
                     <th>Role</th>
                     <th>Status</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -51,7 +62,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <td><?= htmlspecialchars($u['name']) ?></td>
                     <td><?= htmlspecialchars($u['email']) ?></td>
                     <td><span class="badge <?= $badgeClass ?>"><?= htmlspecialchars($u['role_name']) ?></span></td>
-                    <td><?= $u['is_active'] ? '<span class="text-success"><i class="bi bi-check-circle"></i> Active</span>' : '<span class="text-danger">Suspended</span>' ?></td>
+                    <td>
+                        <?= $u['is_active'] 
+                            ? '<span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i> Active</span>' 
+                            : '<span class="badge text-bg-danger"><i class="bi bi-slash-circle me-1"></i> Suspended</span>' 
+                        ?>
+                    </td>
+                    <td>
+                        <?php if ($u['is_active']): ?>
+                            <a href="?toggle_status=<?= $u['id'] ?>" class="btn btn-sm btn-outline-danger py-0 px-2" title="Suspend Account">
+                                <i class="bi bi-person-fill-dash"></i> Suspend
+                            </a>
+                        <?php else: ?>
+                            <a href="?toggle_status=<?= $u['id'] ?>" class="btn btn-sm btn-outline-success py-0 px-2" title="Activate Account">
+                                <i class="bi bi-person-fill-check"></i> Activate
+                            </a>
+                        <?php endif; ?>
+                    </td>
                 </tr>
                 <?php endwhile; ?>
             </tbody>
