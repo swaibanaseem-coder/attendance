@@ -1,50 +1,103 @@
-# University Attendance Management System (ERP)
+# 🎓 University Attendance Management System (ERP)
 
-A comprehensive, dynamic, and role-based attendance management system designed for universities. This system streamlines the attendance tracking process for students, teachers, department heads, and directors.
+![Build Status](https://img.shields.io/badge/Build-Success-brightgreen)
+![Version](https://img.shields.io/badge/Version-1.0.0-blue)
+![PHP](https://img.shields.io/badge/PHP-8.x-indigo)
+![MySQL](https://img.shields.io/badge/MySQL-5.7+-orange)
 
-## Project Vision
-Everything in this system is dynamic and database-driven. Admin/SuperAdmin users manage all settings, roles, and pages through an intuitive admin panel, ensuring no hardcoded dependencies and maximum flexibility.
+A professional, automated, web-based ERP system designed to streamline and modernize attendance tracking in higher education institutions. This system eliminates manual paperwork through a robust, role-based, and database-driven architecture.
 
-## Core Features
-- **Dynamic Sidebar:** Navigation menu is generated based on user roles and page permissions stored in the database.
-- **Dynamic Page Control:** SuperAdmins can create new pages, assign URLs, and set icons dynamically.
-- **Role-Based Access Control (RBAC):** Every role (Student, Teacher, HOD, Director, etc.) is dynamic and controllable.
-- **User Management:** Multiple users can be created for each role as per university requirements.
-- **Academic Hierarchy:** Management of Departments, Courses, subjects, Sessions, and Sections.
+---
 
-## Page-by-Page Details
+## 📸 Screenshots (Placeholders)
+| Dashboard Overview | Faculty Module | Student Portal |
+| :---: | :---: | :---: |
+| ![Dashboard](https://via.placeholder.com/400x250?text=Dashboard+Overview) | ![Faculty](https://via.placeholder.com/400x250?text=Faculty+Mark+Attendance) | ![Student](https://via.placeholder.com/400x250?text=Student+Progress+Portal) |
 
-| Page | One-Line Detail | Key Features |
+---
+
+## 🚀 Key Features
+
+### 🛠 Administrative Control (Super Admin)
+- **Dynamic UI Engine**: Manage sidebar menus, icons, and page URLs directly from the DB.
+- **RBAC (Role-Based Access Control)**: Granular permission matrix for all system roles.
+- **User Life-cycle**: Create, suspend, and manage status for all university stakeholders.
+- **Audit Trails**: Detailed activity logs for every administrative action.
+
+### 👨‍🏫 Faculty & HOD Features
+- **Smart Attendance**: One-click attendance marking for assigned subjects and sections.
+- **24h Policy**: Strict attendance editing window for data integrity.
+- **Automated Defaulter List**: Instant generation of students falling below the 75% threshold.
+- **Analytics**: Subject-wise and date-wise attendance trends and reports.
+
+### 🎓 Student & Parent Portal
+- **Presence Tracking**: Visual progress bars showing attendance percentage.
+- **Timetable Access**: Real-time view of daily class schedules.
+- **Faculty Contacts**: Direct access to subject teachers' professional profiles.
+
+---
+
+## 💻 Tech Stack
+- **Frontend**: HTML5, CSS3 (Vanilla), Bootstrap 5, JavaScript (ES6+), Chart.js
+- **Backend**: PHP (PDO for Secure DB queries)
+- **Database**: MySQL (Relational Schema)
+- **Environment**: XAMPP / WAMP / MAMP
+
+---
+
+## 📂 Project Structure
+```text
+attendance/
+├── core/               # Database connection & shared logic
+├── dashboard/          # Role-based modules
+│   ├── admin/          # Institutional management
+│   ├── faculty/        # Attendance & Reporting
+│   ├── hod/            # Departmental analytics
+│   ├── parent/         # Child monitoring
+│   ├── student/        # Personal attendance tracking
+│   └── super_admin/    # System settings & RBAC
+├── db/                 # SQL Schema & Migrations
+├── includes/           # Dynamic Header, Footer, Sidebar
+└── assets/             # CSS, JS, and Media
+```
+
+---
+
+## 🛠️ Installation & Setup
+1. **Clone the Repository**:
+   ```bash
+   git clone https://github.com/yourusername/university-attendance-erp.git
+   ```
+2. **Setup Database**:
+   - Open **PHPMyAdmin**.
+   - Create a new database named `attendance_db`.
+   - Import the `db/database_latest.sql` file.
+3. **Configure Environment**:
+   - Open `core/db.php`.
+   - Update the database credentials (`host`, `dbname`, `username`, `password`) to match your local setup.
+4. **Run Project**:
+   - Move the folder to `C:/xampp/htdocs/`.
+   - Start Apache and MySQL from XAMPP Control Panel.
+   - Access via `http://localhost/attendance/`.
+
+---
+
+## 🔑 Default User Credentials
+| Role | Email / ID | Password |
 | :--- | :--- | :--- |
-| **Login** | Secure entry point for all system users. | Authentication, Role-based redirection, Password hashing. |
-| **Registration** | Account creation portal for new users. | Role selection, Identity validation (CNIC/ID). |
-| **Dashboard** | Centralized overview of system statistics. | Role-specific metrics, Dynamic counts. |
-| **Manage Faculty** | Complete management of teaching staff. | CRUD operations, Department assignment. |
-| **Manage Students** | Comprehensive student record repository. | Registration tracking, Academic history link. |
-| **Manage Courses** | Structure for university academic programs. | Program creation, Departmental links. |
-| **Manage Subjects** | Syllabus and subject credit management. | Subject definitions, Course mapping. |
-| **Manage Enrollments**| Linking students to specific sections. | Section assignments, Enrollment tracking. |
-| **Manage Assignments**| Teacher-Subject-Section mapping logic. | Faculty allocation, Subject scheduling. |
-| **Manage Timetable** | Classroom and lecture scheduling. | Time slot allocation, Venue management. |
-| **Activity Logs** | Audit trail for all system interactions. | Action tracking, User monitoring. |
-| **Defaulter List** | Automated tracking of low attendance. | Percentage filtering, Student identification. |
-| **Mark Attendance** | Daily presence marking for teachers. | Section filtering, Status toggles (P/A/L). |
-| **Attendance Reports**| Historical data analysis for faculty. | Subject-wise history, Date-range filtering. |
-| **Dept Reports** | High-level analytics for HODs/Directors. | Department-wide trends, Performance metrics. |
-| **My Attendance** | Student's personal presence dashboard. | Attendance percentage, Visual progress. |
+| **Super Admin** | `admin@university.edu` | `123456` |
+| **Teacher** | `teacher@university.edu` | `123456` |
+| **Student** | `student@university.edu` | `123456` |
 
-| **Manage Pages** | Dynamic UI and Menu management. | Page creation, URL mapping, Icon settings. |
-| **Manage Roles** | System role and permission control. | Role definitions, Permission assignment. |
-| **Manage Users** | Global account and status management. | User suspension, Password resets. |
+---
 
-## Suggested Enhancements (Missing Features)
-*Suggestions are limited to existing pages to improve functionality.*
+## 🔮 Future Integrations
+- [ ] **Biometric Support**: Fingerprint scanner integration for classroom entry.
+- [ ] **RFID Scanning**: Automated attendance via student ID cards.
+- [ ] **AI Forecasting**: Predictive analysis for potential student dropouts based on attendance patterns.
+- [ ] **SMS Gateway**: Real-time alerts to parents for absent students.
 
+---
 
-- **Defaulter List:** Integrated email/SMS notification system to automatically alert parents of low attendance.
-- **Mark Attendance:** Add QR Code support for faster, contact-less attendance.
-- **Reports:** Add "Export to PDF/Excel" functionality for all reporting pages.
-
-
-## Cleanup
-Removed all temporary files (`check_fks.php`, `dump.json`, `dump_pages.php`, etc.) to ensure a clean production-ready codebase.
+## 📜 License
+Distributed under the MIT License. See `LICENSE` for more information.
